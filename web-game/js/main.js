@@ -83,6 +83,7 @@ function updateAllGems() {
 }
 
 function launchLevel(levelId, endless) {
+  if (!engine) return;
   showScreen('game');
   $('modal-result').classList.add('hidden');
   $('modal-pause').classList.add('hidden');
@@ -331,9 +332,46 @@ async function boot() {
   $('btn-toggle-sound').textContent = SFX.enabled ? 'Âm thanh: Bật' : 'Âm thanh: Tắt';
   updateAllGems();
 
-  await loadAllGameSprites(renderer);
-  $('loading-banner').textContent = 'Bản đồ sẵn sàng';
+  const loaderEl = $('asset-loader');
+  const bannerEl = $('loading-banner');
+  const pctEl = $('loading-percent');
+  const fillEl = $('loading-bar-fill');
+
+  let pendingProg = null;
+  let rafScheduled = false;
+  let loadingDone = false;
+  const paintProgress = () => {
+    rafScheduled = false;
+    if (loadingDone || !pendingProg) return;
+    const { loaded, total, percent } = pendingProg;
+    const ratio = total > 0 ? Math.min(1, loaded / total) : 1;
+    fillEl.style.transform = `scaleX(${ratio})`;
+    pctEl.textContent = `${percent}%`;
+    bannerEl.textContent = `Đang tải tài nguyên (${loaded}/${total})...`;
+    loaderEl.setAttribute('aria-valuenow', String(percent));
+  };
+
+  const loadStats = await loadAllGameSprites(renderer, (prog) => {
+    pendingProg = prog;
+    if (!rafScheduled && !loadingDone) {
+      rafScheduled = true;
+      requestAnimationFrame(paintProgress);
+    }
+  }, { concurrency: 8, timeoutMs: 4500 });
+
+  loadingDone = true;
+  fillEl.style.transform = 'scaleX(1)';
+  pctEl.textContent = '100%';
+  loaderEl.setAttribute('aria-valuenow', '100');
+  loaderEl.classList.add('is-ready');
+  bannerEl.textContent = loadStats.ok > 0
+    ? `Sẵn sàng · ${loadStats.ok}/${loadStats.total} tài nguyên (${loadStats.elapsedMs}ms)`
+    : `Sẵn sàng · Chế độ dự phòng (${loadStats.elapsedMs}ms)`;
+
   engine = new GameEngine(bgCanvas, renderer, overlayCanvas, saveStore, uiHooks);
+  $('btn-play-campaign').disabled = false;
+  $('btn-play-endless').disabled = false;
+  $('btn-open-quests').disabled = false;
   refreshDockUnlockBadges();
   // Seed live backdrop slots so the title screen opens onto the real sunlit valley!
   engine.slots = engine.layout.slots.map((s, idx) => ({ id: idx, x: s.x, y: s.y, buff: s.buff, tower: null }));

@@ -127,11 +127,55 @@ body {
 .menu-actions { display: flex; flex-direction: column; gap: 10px; }
 .menu-subrow { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
-.load-status {
+.asset-loader {
   margin-top: 14px;
+  text-align: left;
+}
+.asset-loader-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+.load-status {
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 800;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.asset-loader.is-ready .load-status {
   color: var(--emerald);
+}
+.load-percent {
+  font-size: 12px;
+  font-weight: 900;
+  color: var(--oak-deep);
+  font-variant-numeric: tabular-nums;
+}
+.asset-loader-track {
+  position: relative;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(36, 22, 14, 0.22);
+  border: 1.5px solid var(--oak-frame);
+  overflow: hidden;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+.asset-loader-fill {
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--brass) 0%, var(--brass-bright) 100%);
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 0.12s linear, background 0.25s ease;
+  will-change: transform;
+}
+.asset-loader.is-ready .asset-loader-fill {
+  background: linear-gradient(90deg, #2e7d32 0%, #56b85c 100%);
 }
 
 /* TACTILE WOOD & BRASS BUTTONS */

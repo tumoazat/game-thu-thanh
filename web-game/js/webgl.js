@@ -106,11 +106,29 @@ export class WebGLSpriteRenderer {
     return sh;
   }
 
-  async loadTexture(key, url) {
+  async loadTexture(key, url, timeoutMs = 4500) {
     return new Promise((resolve) => {
+      let settled = false;
       const img = new Image();
       img.crossOrigin = 'anonymous';
+      img.decoding = 'async';
+
+      const finish = (ok) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        resolve(ok);
+      };
+
+      const timer = setTimeout(() => {
+        img.onload = null;
+        img.onerror = null;
+        console.warn('Timeout sprite:', url);
+        finish(false);
+      }, timeoutMs);
+
       img.onload = () => {
+        if (settled) return;
         this.images.set(key, img);
         if (this.isWebGL) {
           const gl = this.gl;
@@ -125,11 +143,11 @@ export class WebGLSpriteRenderer {
         } else {
           this.textures.set(key, { img, w: img.width, h: img.height });
         }
-        resolve(true);
+        finish(true);
       };
       img.onerror = () => {
         console.warn('Missing sprite:', url);
-        resolve(false);
+        finish(false);
       };
       img.src = url;
     });
@@ -181,7 +199,8 @@ export class WebGLSpriteRenderer {
   }
 }
 
-export async function loadAllGameSprites(renderer) {
+export async function loadAllGameSprites(renderer, onProgress = null, options = {}) {
+  const { concurrency = 8, timeoutMs = 4500 } = options;
   const manifest = {
     // Environment
     tile_grass: 'assets/Sprites/Environment/tile_grass.png',
@@ -229,6 +248,44 @@ export async function loadAllGameSprites(renderer) {
   }
 
   const entries = Object.entries(manifest);
-  await Promise.all(entries.map(([k, url]) => renderer.loadTexture(k, url)));
-  return entries.length;
+  const total = entries.length;
+  const startedAt = performance.now();
+  let cursor = 0;
+  let loaded = 0;
+  let okCount = 0;
+  let failedCount = 0;
+
+  if (onProgress) {
+    onProgress({ loaded: 0, ok: 0, failed: 0, total, percent: 0, key: '' });
+  }
+
+  const workerCount = Math.max(1, Math.min(concurrency, total));
+  const workers = Array.from({ length: workerCount }, async () => {
+    while (cursor < total) {
+      const idx = cursor++;
+      const [key, url] = entries[idx];
+      const ok = await renderer.loadTexture(key, url, timeoutMs);
+      loaded++;
+      if (ok) okCount++;
+      else failedCount++;
+      if (onProgress) {
+        onProgress({
+          loaded,
+          ok: okCount,
+          failed: failedCount,
+          total,
+          percent: Math.round((loaded / total) * 100),
+          key
+        });
+      }
+    }
+  });
+
+  await Promise.all(workers);
+  return {
+    total,
+    ok: okCount,
+    failed: failedCount,
+    elapsedMs: Math.round(performance.now() - startedAt)
+  };
 }

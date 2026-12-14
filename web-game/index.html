@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=5" />
+  <link rel="stylesheet" href="css/style.css?v=6" />
 </head>
 <body>
   <!-- PERSISTENT LIVE WEBGL STAGE (renders animated battlefield behind Menu & Gameplay) -->
@@ -29,14 +29,22 @@
             <span>Ngọc kho bạc: <strong id="menu-gems">30</strong></span>
           </div>
           <div class="menu-actions">
-            <button id="btn-play-campaign" class="wood-btn btn-crimson">Vào chiến dịch (10 màn)</button>
-            <button id="btn-play-endless" class="wood-btn btn-slate">Thử thách vô hạn</button>
+            <button id="btn-play-campaign" class="wood-btn btn-crimson" disabled>Vào chiến dịch (10 màn)</button>
+            <button id="btn-play-endless" class="wood-btn btn-slate" disabled>Thử thách vô hạn</button>
             <div class="menu-subrow">
-              <button id="btn-open-quests" class="wood-btn btn-oak">Nhiệm vụ</button>
+              <button id="btn-open-quests" class="wood-btn btn-oak" disabled>Nhiệm vụ</button>
               <button id="btn-toggle-sound" class="wood-btn btn-oak">Âm thanh: Bật</button>
             </div>
           </div>
-          <p id="loading-banner" class="load-status">Đang chuẩn bị bản đồ...</p>
+          <div id="asset-loader" class="asset-loader" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Tiến độ tải tài nguyên">
+            <div class="asset-loader-head">
+              <span id="loading-banner" class="load-status">Đang tải tài nguyên...</span>
+              <span id="loading-percent" class="load-percent">0%</span>
+            </div>
+            <div class="asset-loader-track">
+              <div id="loading-bar-fill" class="asset-loader-fill"></div>
+            </div>
+          </div>
         </div>
       </section>
 
