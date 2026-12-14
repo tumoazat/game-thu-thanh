@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Thủ Thành Huyền Thoại</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=5" />
+</head>
+<body>
+  <!-- PERSISTENT LIVE WEBGL STAGE (renders animated battlefield behind Menu & Gameplay) -->
+  <main class="viewport">
+    <div class="stage-wrap">
+      <canvas id="bg-canvas"></canvas>
+      <canvas id="gl-canvas"></canvas>
+      <canvas id="overlay-canvas"></canvas>
+
+      <!-- MAIN MENU OVERLAY (floats cleanly over live sunlit battlefield) -->
+      <section id="screen-menu" class="overlay-screen">
+        <div class="title-crest">
+          <div class="crest-emblem">
+            <img src="assets/Sprites/Environment/castle_base.png" alt="Thành trì" class="crest-castle" />
+          </div>
+          <h1 class="game-title">Thủ Thành Huyền Thoại</h1>
+          <div class="treasury-strip">
+            <span class="gem-crystal" aria-hidden="true"></span>
+            <span>Ngọc kho bạc: <strong id="menu-gems">30</strong></span>
+          </div>
+          <div class="menu-actions">
+            <button id="btn-play-campaign" class="wood-btn btn-crimson">Vào chiến dịch (10 màn)</button>
+            <button id="btn-play-endless" class="wood-btn btn-slate">Thử thách vô hạn</button>
+            <div class="menu-subrow">
+              <button id="btn-open-quests" class="wood-btn btn-oak">Nhiệm vụ</button>
+              <button id="btn-toggle-sound" class="wood-btn btn-oak">Âm thanh: Bật</button>
+            </div>
+          </div>
+          <p id="loading-banner" class="load-status">Đang chuẩn bị bản đồ...</p>
+        </div>
+      </section>
+
+      <!-- LEVEL SELECT SCROLL -->
+      <section id="screen-levels" class="overlay-screen hidden">
+        <div class="parchment-panel levels-panel">
+          <header class="panel-header">
+            <button id="btn-back-menu" class="wood-btn btn-oak btn-compact">Quay lại</button>
+            <h2>Bản đồ chiến dịch</h2>
+            <button id="btn-levels-endless" class="wood-btn btn-slate btn-compact">Vô hạn (<span id="endless-best-label">Đợt 0</span>)</button>
+          </header>
+
+        <!-- TOP BOSS HEALTH BANNER (shown only when Boss Dragon is active) -->
+        <div id="boss-bar-wrap" class="boss-bar-wrap hidden">
+          <div class="boss-bar-head">
+            <strong id="boss-name">Rồng Chúa</strong>
+            <span id="boss-hp-text">820 / 820</span>
+          </div>
+          <div class="boss-bar-track">
+            <div id="boss-hp-fill" class="boss-bar-fill"></div>
+            <div class="boss-bar-notch" title="50% Cuồng Nộ"></div>
+          </div>
+        </div>
+          <div id="level-grid" class="level-grid"></div>
+        </div>
+      </section>
+
+      <!-- GAMEPLAY HUD -->
+      <div id="hud-layer" class="hud-layer hidden">
+        <!-- TOP CARVED TIMBER BAR -->
+        <header class="hud-top">
+          <div class="resource-rack">
+            <div class="res-item res-gold" title="Vàng hiện có">
+              <span class="coin-dot"></span>
+              <strong id="hud-gold">130</strong>
+            </div>
+            <div class="res-item res-lives" title="Mạng thành trì">
+              <span class="heart-mark">♥</span>
+              <strong id="hud-lives">20/20</strong>
+            </div>
+            <div class="res-item res-wave" title="Đợt quái">
+              <strong id="hud-wave">Đợt 0/5</strong>
+            </div>
+            <div class="res-item res-gems" title="Ngọc">
+              <span class="gem-crystal small"></span>
+              <strong id="hud-gems">30</strong>
+            </div>
+          </div>
+
+          <div id="hud-level-name" class="map-plaque">Màn 1: Khởi Đầu</div>
+
+          <div class="control-rack">
+            <button id="btn-early-wave" class="hud-action btn-brass">Gọi đợt (+15)</button>
+            <button id="btn-speed" class="hud-action">1x</button>
+            <button id="btn-support-open" class="hud-action btn-slate">Tiếp viện</button>
+            <button id="btn-pause" class="hud-action" aria-label="Tạm dừng">❚❚</button>
+          </div>
+        </header>
+
+        <!-- TOP BOSS HEALTH BANNER (shown only when Boss Dragon is active) -->
+        <div id="boss-bar-wrap" class="boss-bar-wrap hidden">
+          <div class="boss-bar-head">
+            <strong id="boss-name">Rồng Chúa</strong>
+            <span id="boss-hp-text">820 / 820</span>
+          </div>
+          <div class="boss-bar-track">
+            <div id="boss-hp-fill" class="boss-bar-fill"></div>
+            <div class="boss-bar-notch" title="50% Cuồng Nộ"></div>
+          </div>
+        </div>
+
+        <!-- CONTEXTUAL TOWER INSPECTOR (Vellum Plaque) -->
+        <aside id="tower-inspector" class="inspector-plaque hidden">
+          <div class="insp-head">
+            <img id="insp-thumb" src="" alt="" class="insp-thumb" />
+            <div>
+              <strong id="insp-title">Cung Thủ</strong>
+              <div id="insp-stats" class="insp-stats"></div>
+            </div>
+            <button id="btn-insp-close" class="insp-close" aria-label="Đóng">×</button>
+          </div>
+          <button id="btn-target-mode" class="target-pill">Mục tiêu: Gần đích</button>
+          <div id="insp-branches" class="branch-grid hidden"></div>
+          <div class="insp-actions">
+            <button id="btn-upgrade" class="wood-btn btn-brass btn-compact">Nâng cấp</button>
+            <button id="btn-sell" class="wood-btn btn-crimson btn-compact">Bán tháp</button>
+          </div>
+        </aside>
+
+        <!-- BOTTOM OAK DOCK (Real Sprite Thumbnails, zero emoji clutter) -->
+        <footer class="hud-bottom">
+          <div class="tower-dock" role="toolbar" aria-label="Chọn công trình">
+            <button class="dock-slot active" data-tool="archer" title="Cung Thủ: Bắn nhanh, đơn mục tiêu">
+              <img src="assets/Sprites/Towers/tower_archer.png" alt="Cung Thủ" class="dock-sprite" />
+              <span class="dock-label">Cung</span>
+              <span class="dock-cost">50</span>
+            </button>
+            <button class="dock-slot" data-tool="cannon" title="Pháo Đài: Nổ vùng, Vỡ Băng +50% và Lan Độc">
+              <img src="assets/Sprites/Towers/tower_cannon.png" alt="Pháo Đài" class="dock-sprite" />
+              <span class="dock-label">Pháo</span>
+              <span class="dock-cost">100</span>
+            </button>
+            <button class="dock-slot" data-tool="ice" title="Tháp Băng: Làm chậm 40%, kích hoạt Vỡ Băng">
+              <img src="assets/Sprites/Towers/tower_ice.png" alt="Tháp Băng" class="dock-sprite" />
+              <span class="dock-label">Băng</span>
+              <span class="dock-cost">75</span>
+            </button>
+            <button class="dock-slot" data-tool="poison" title="Tháp Độc: Sát thương xuyên giáp theo thời gian">
+              <img src="assets/Sprites/Towers/tower_poison.png" alt="Tháp Độc" class="dock-sprite" />
+              <span class="dock-label">Độc</span>
+              <span class="dock-cost">90</span>
+            </button>
+            <button class="dock-slot" data-tool="lightning" title="Tháp Sét: Sét xích nhảy 3 mục tiêu xuyên giáp">
+              <img src="assets/Sprites/Towers/tower_ice.png" alt="Tháp Sét" class="dock-sprite dock-lightning" />
+              <span class="dock-label">Tháp sét</span>
+              <span class="dock-cost" id="cost-lightning">20 Ngọc</span>
+            </button>
+            <button class="dock-slot" data-tool="paladin" title="Doanh Trại: Triệu hồi 2 Hiệp Sĩ chặn đường & chém quái">
+              <img src="assets/Sprites/EnemyAnims/knight/knight_01.png" alt="Hiệp Sĩ" class="dock-sprite dock-paladin" />
+              <span class="dock-label">Hiệp sĩ</span>
+              <span class="dock-cost" id="cost-paladin">25 Ngọc</span>
+            </button>
+            <button class="dock-slot" data-tool="mine" title="Mỏ Vàng: Tạo +16 vàng mỗi 7 giây">
+              <img src="assets/Sprites/Environment/build_slot.png" alt="Mỏ Vàng" class="dock-sprite dock-mine" />
+              <span class="dock-label">Mỏ vàng</span>
+              <span class="dock-cost">80</span>
+            </button>
+            <button class="dock-slot" data-tool="trap" title="Bẫy Gai: Đặt lên đường đi, kích hoạt 3 lần">
+              <img src="assets/Sprites/VFX/archer_impact/archer_impact_02.png" alt="Bẫy Gai" class="dock-sprite" />
+              <span class="dock-label">Bẫy gai</span>
+              <span class="dock-cost">35</span>
+            </button>
+            <button class="dock-slot" data-tool="shovel" title="Xẻng: Tự đào thêm ô đất đặt tháp ở bất kỳ vị trí trống nào">
+              <svg class="dock-sprite dock-shovel" viewBox="0 0 64 64" aria-hidden="true">
+                <line x1="16" y1="48" x2="42" y2="22" stroke="#6b4423" stroke-width="6" stroke-linecap="round"/>
+                <path d="M40 12 L52 24 L48 28 L36 16 Z" fill="#8c5a2b" stroke="#24160e" stroke-width="2.5"/>
+                <path d="M8 56 C10 42 18 36 26 38 L26 48 C24 54 16 58 8 56 Z" fill="#cbd5e1" stroke="#24160e" stroke-width="2.5"/>
+              </svg>
+              <span class="dock-label">Xẻng</span>
+              <span class="dock-cost">60</span>
+            </button>
+          </div>
+
+          <div class="skill-dock">
+            <button id="btn-skill-rain" class="skill-crest skill-rain" title="Chọn vị trí thả mưa tên diện rộng">
+              <img src="assets/Sprites/VFX/cannon_explosion/cannon_explosion_02.png" alt="" class="skill-icon" />
+              <span class="skill-text">Mưa tên</span>
+            </button>
+            <button id="btn-skill-nova" class="skill-crest skill-nova" title="Làm chậm toàn bộ quái 62% trong 4.5 giây">
+              <img src="assets/Sprites/VFX/ice_impact/ice_impact_02.png" alt="" class="skill-icon" />
+              <span class="skill-text">Bão tuyết</span>
+            </button>
+          </div>
+        </footer>
+      </div>
+    </div>
+  </main>
+
+  <!-- ROGUELIKE PERK DRAFT SCROLL -->
+  <div id="modal-perks" class="modal hidden">
+    <div class="parchment-panel modal-wide">
+      <h2>Chọn ban phước chiến trận</h2>
+      <p id="perk-subtitle" class="panel-sub"></p>
+      <div id="perk-cards" class="perk-cards"></div>
+    </div>
+  </div>
+
+  <!-- PAUSE MODAL -->
+  <div id="modal-pause" class="modal hidden">
+    <div class="parchment-panel modal-narrow">
+      <h2>Tạm dừng</h2>
+      <div class="modal-stack">
+        <button id="btn-resume" class="wood-btn btn-brass">Tiếp tục</button>
+        <button id="btn-pause-restart" class="wood-btn btn-oak">Chơi lại màn này</button>
+        <button id="btn-pause-menu" class="wood-btn btn-crimson">Về màn hình chính</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULT MODAL -->
+  <div id="modal-result" class="modal hidden">
+    <div class="parchment-panel modal-narrow">
+      <h2 id="res-title">Chiến thắng</h2>
+      <div id="res-stars" class="res-stars">★★★</div>
+      <p id="res-desc" class="panel-sub"></p>
+      <div class="modal-stack">
+        <button id="btn-res-next" class="wood-btn btn-brass">Sang màn tiếp theo</button>
+        <button id="btn-res-retry" class="wood-btn btn-oak">Đánh lại</button>
+        <button id="btn-res-menu" class="wood-btn btn-slate">Về màn hình chính</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUESTS MODAL -->
+  <div id="modal-quests" class="modal hidden">
+    <div class="parchment-panel modal-wide">
+      <h2>Bảng nhiệm vụ</h2>
+      <div id="quest-list" class="quest-list"></div>
+      <button id="btn-close-quests" class="wood-btn btn-oak" style="margin-top:16px;width:100%;">Đóng</button>
+    </div>
+  </div>
+
+  <!-- GEM SUPPORT MODAL -->
+  <div id="modal-support" class="modal hidden">
+    <div class="parchment-panel modal-narrow">
+      <h2>Gọi tiếp viện</h2>
+      <p class="panel-sub">Dùng Ngọc kho bạc để hỗ trợ tức thì trong trận</p>
+      <div class="modal-stack">
+        <button id="btn-sup-gold" class="wood-btn btn-brass">Thêm 60 vàng (10 Ngọc)</button>
+        <button id="btn-sup-lives" class="wood-btn btn-oak">Hồi 4 mạng thành trì (15 Ngọc)</button>
+        <button id="btn-sup-slow" class="wood-btn btn-slate">Đóng băng toàn bản đồ (15 Ngọc)</button>
+        <button id="btn-support-close" class="wood-btn btn-crimson">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GEM UNLOCK TOWER MODAL -->
+  <div id="modal-unlock" class="modal hidden">
+    <div class="parchment-panel modal-narrow">
+      <h2 id="unlock-title">Mở khóa công trình</h2>
+      <p id="unlock-desc" class="panel-sub"></p>
+      <div class="modal-stack">
+        <button id="btn-confirm-unlock" class="wood-btn btn-brass">Mở khóa</button>
+        <button id="btn-cancel-unlock" class="wood-btn btn-oak">Để sau</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
