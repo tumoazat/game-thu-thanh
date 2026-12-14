@@ -1,5 +1,7 @@
 # Thủ Thành Huyền Thoại (Legendary Tower Defense)
 
+> **Chơi trực tiếp trên web (Vercel):** https://game-thu-thanh.vercel.app/
+
 Tựa game **Thủ Thành 2D chiến thuật chiều sâu cao** lấy bối cảnh Trung cổ giả tưởng, được phát triển song song trên hai nền tảng:
 
 - **HTML5 WebGL2 (`web-game/`)**: Chạy trực tiếp trên trình duyệt, không phụ thuộc thư viện ngoài, renderer 3 lớp (`Canvas 2D Background` + `WebGL2 Sprite Batch` + `Canvas 2D Overlay`) kết hợp Web Audio synthesizer.
@@ -116,17 +118,24 @@ gamethuthanh/
 
 ## Hướng dẫn chạy nhanh
 
-### 1. Phiên bản HTML5 WebGL2 (`web-game/`)
+### 1. Chơi trực tiếp trên trình duyệt (Vercel)
 
-Yêu cầu bất kỳ HTTP server tĩnh nào (trình duyệt hiện đại hỗ trợ ES Modules & WebGL2):
+Không cần cài đặt, mở trực tiếp trên trình duyệt máy tính hoặc di động:
 
-**Cách A — Dùng sẵn PowerShell (Windows):**
+- **Link chơi live:** [https://game-thu-thanh.vercel.app/](https://game-thu-thanh.vercel.app/)
+- Game tự động nạp tài nguyên qua thanh tải nhẹ (chạy song song, có giới hạn timeout chống kẹt) và tự chuyển sang chế độ đồ họa dự phòng nếu thiếu ảnh sprite.
+
+### 2. Chạy local trên máy (`web-game/`)
+
+Dùng bất kỳ HTTP server tĩnh nào (trình duyệt hiện đại hỗ trợ ES Modules & WebGL2):
+
+**Cách A — PowerShell (Windows, không cần cài thêm):**
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\web-game\serve.ps1
 ```
-Mở trình duyệt tại: `http://localhost:8080/`
+Mở trình duyệt tại `http://localhost:8080/`
 
-**Cách B — Dùng Node.js / Python:**
+**Cách B — Python 3 hoặc Node.js:**
 ```bash
 # Python 3
 cd web-game && python -m http.server 8080
@@ -135,15 +144,20 @@ cd web-game && python -m http.server 8080
 npx serve web-game -l 8080
 ```
 
-> **Phím tắt & thao tác:** Click ô đá để xây tháp · Click tháp đã xây để nâng cấp / chọn nhánh Lv.3 / đổi ưu tiên mục tiêu / bán · Chọn **Xẻng (60g)** rồi click bãi cỏ trống để đào ô mới · Chọn **Bẫy gai (35g)** rồi click lên mặt đường · Phím `Space` để tạm dừng.
+**Thao tác & phím tắt trong trận:**
+- **Xây tháp:** Chọn tháp ở thanh công cụ phía dưới → click vào ô đá trống (ưu tiên ô `+25% Tầm bắn` hoặc `+20% Tốc bắn`).
+- **Nâng cấp / Bán / Đổi mục tiêu:** Click vào tháp đã xây để nâng Lv.2 → chọn 1 trong 2 nhánh Lv.3, đổi chế độ nhắm (`Đầu đàn / Mạnh nhất / Yếu nhất / Gần nhất`) hoặc bán hoàn vàng.
+- **Xẻng (`60g`):** Chọn **Xẻng** → click vào vùng cỏ trống hợp lệ để tự đào thêm ô xây tháp mới.
+- **Bẫy gai (`35g`):** Chọn **Bẫy gai** → click trực tiếp lên mặt đường đi của quái.
+- **Phép & Nhịp độ:** Dùng **Mưa tên**, **Bão tuyết**, **Tiếp viện**, nút **Gọi đợt (+15g)**, tốc độ **1x/2x** và phím `Space` để tạm dừng.
 
-### 2. Phiên bản Unity 7 (`unity-project/`)
+### 3. Mở & build phiên bản Unity 7 (`unity-project/`)
 
 1. Cài **Unity 7 (`7000.0.0a23`)** kèm module **WebGL Build Support**.
 2. Mở thư mục `unity-project/` bằng Unity Hub hoặc Unity CLI.
 3. Nạp bộ asset sprite vào `unity-project/Assets/Sprites/` (xem mục [Lưu ý về Asset hình ảnh](#lưu-ý-về-asset-hình-ảnh)).
-4. Trong Unity Editor, dùng menu `TowerDefense` để chạy các script tự động hóa:
-   - Cài đặt URP 2D & ánh sáng (`URP2DSetup.cs`)
+4. Trong Unity Editor, mở menu `TowerDefense` để chạy các script tự động hóa:
+   - Cấu hình URP 2D & ánh sáng (`URP2DSetup.cs`)
    - Cắt sprite sheet, dựng Animation Clip, Prefab & Scene (`FullAssetAndAnimationBuilder.cs`)
    - Build bản phát hành HTML5 WebGL (`WebGLBuilder.cs`)
 
