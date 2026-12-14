@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ef347c014c71c54408319459a7c515fd, type: 3}
+  m_Name: IceTowerData
+  m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Data.TowerData
+  towerId: ice
+  displayName: "B\u0103ng"
+  towerType: 2
+  damageType: 1
+  buildCost: 75
+  maxLevel: 3
+  upgradeCostMultiplier: 1.25
+  upgradeDamageMultiplier: 1.4
+  sellRefundRatio: 0.6
+  damage: 5
+  fireRate: 0.8
+  range: 3.2
+  projectileSpeed: 11
+  aoeRadius: 0
+  slowPercent: 0.4
+  slowDuration: 1.5
+  poisonDps: 0
+  poisonDuration: 0
+  towerPrefab: {fileID: 8054758635199428758, guid: 3abedefe5f8d7c94e876f21a988a1324, type: 3}
+  projectilePrefab: {fileID: 7651592915471473284, guid: 219fdff1dd09f6f4983a1bd1c92c1137, type: 3}
+  impactVfxPrefab: {fileID: 6922396510562112003, guid: cff478962565be74488d64b338e58d2d, type: 3}
+  impactVfxLifetime: 0.45

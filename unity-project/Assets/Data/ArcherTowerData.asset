@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ef347c014c71c54408319459a7c515fd, type: 3}
+  m_Name: ArcherTowerData
+  m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Data.TowerData
+  towerId: archer
+  displayName: "Cung th\u1EE7"
+  towerType: 0
+  damageType: 0
+  buildCost: 50
+  maxLevel: 3
+  upgradeCostMultiplier: 1.25
+  upgradeDamageMultiplier: 1.4
+  sellRefundRatio: 0.6
+  damage: 10
+  fireRate: 1
+  range: 4
+  projectileSpeed: 12
+  aoeRadius: 0
+  slowPercent: 0
+  slowDuration: 0
+  poisonDps: 0
+  poisonDuration: 0
+  towerPrefab: {fileID: 8376964442926554522, guid: 94500cbd90d5a4d4899749f8ae09c69a, type: 3}
+  projectilePrefab: {fileID: 57408631363423206, guid: 201f80638e4a8e54697a5c40a993a809, type: 3}
+  impactVfxPrefab: {fileID: 0}
+  impactVfxLifetime: 0.6

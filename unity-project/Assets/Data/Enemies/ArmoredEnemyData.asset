@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 755fbae0a32b98748b064ab4d474969b, type: 3}
+  m_Name: ArmoredEnemyData
+  m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Data.EnemyData
+  enemyId: armored
+  displayName: "Th\xE9p"
+  enemyType: 2
+  maxHealth: 120
+  moveSpeed: 0.85
+  goldReward: 12
+  livesDamage: 1
+  physicalDamageReduction: 0.3
+  healAmount: 0
+  healRadius: 0
+  healInterval: 2
+  isStealth: 0
+  splitOnDeath: 0
+  splitChildData: {fileID: 0}
+  enemyPrefab: {fileID: 5520596378892303731, guid: e54e9d26bb6478c42955dbe44c461fc1, type: 3}
